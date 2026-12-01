@@ -1,0 +1,572 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.canvas-area .output{
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:12px;
+  max-height:35%;
+  z-index:5;
+  background:#161627;
+  border: 1px solid #7a3030;
+  border-radius:6px;
+}
+
+.control-panel{
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:10;
+  display:grid;
+  grid-template-columns:50px 160px 50px;
+  gap:12px;
+  align-items:center;
+  padding:15px;
+  background:#1a1a3e;
+  border: 1px solid #4a4a8a;
+  border-radius: 8px;
+  color: #d4c5a0;
+}
+
+.control-panel input[type="range"]{
+  width:160px;
+  accent-color:#d4c5a0
+}
+
+.drawing-library{
+  position:absolute;
+  top:16px;
+  left:16px;
+  z-index:11;
+  display:flex;
+  gap:8px;
+  padding:10px;
+  background:#1a1a3e;
+  border:1px solid #4a4a8a;
+  border-radius:8px;
+}
+
+.drawing-library select,
+.drawing-library button{
+  background: #2a2a4a;
+  color:#d4c5a0;
+  border:1px solid #4a4a8a;
+  border-radius: 4px;
+  padding:7px;
+  cursor:pointer;
+}
+/* ══ Memory Vault (Problem 12) ═══════════════════════════════════════════════
+   A third column on the right. Each memory has one colour (--memory) used for
+   its card, its ghost layer on the canvas, and the cipher spokes it holds. */
+
+.vault-col {
+  width: 360px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid #3a3a5e;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(167, 139, 250, 0.10), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(94, 234, 212, 0.07), transparent 60%),
+    #0f0f1e;
+}
+.app.vault-hidden .vault-col { display: none; }
+
+.vault-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.vault-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+.vault-subtitle { color: #8a8aca; font-size: 11px; font-family: monospace; margin-top: 2px; }
+
+.vault-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vault-btn {
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+.vault-btn:hover { background: #3a3a5e; border-color: #7a7aca; }
+.vault-btn:active { transform: translateY(1px); }
+.vault-btn.primary { background: #3b2f63; border-color: #a78bfa; color: #f3eaff; }
+.vault-btn.primary:hover { background: #4b3c7d; }
+.vault-btn.danger { border-color: #7a3030; color: #f0b0b0; }
+.vault-btn.danger:hover { background: #3a1e26; }
+.vault-btn.subtle { background: transparent; border-color: #3a3a5e; font-size: 12px; }
+
+.vault-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.capture-btn { flex: 1; padding: 10px 12px; font-size: 14px; letter-spacing: 0.3px; }
+
+/* Ghost layers switch */
+.ghost-toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; color: #b8a888; }
+.ghost-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.ghost-toggle .switch {
+  width: 34px; height: 18px; border-radius: 9px; background: #2a2a4a;
+  border: 1px solid #4a4a8a; position: relative; transition: background 0.2s;
+}
+.ghost-toggle .switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px;
+  border-radius: 50%; background: #8a8aca; transition: transform 0.2s, background 0.2s;
+}
+.ghost-toggle.on { color: #e8d8b0; }
+.ghost-toggle.on .switch { background: #2c4a52; border-color: #5eead4; }
+.ghost-toggle.on .switch::after { transform: translateX(16px); background: #5eead4; }
+.ghost-toggle input:focus-visible + .switch { outline: 2px solid #a78bfa; outline-offset: 2px; }
+
+/* Status line */
+.vault-notice {
+  font-size: 12.5px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border-left: 3px solid #4a4a8a;
+  background: #15152a;
+  color: #c8c0e0;
+  animation: notice-in 0.25s ease-out;
+}
+.vault-notice.good { border-left-color: #4ade80; color: #d4f5df; background: #13241c; }
+.vault-notice.warn { border-left-color: #fbbf24; color: #f8e7b8; background: #2a2414; }
+.vault-notice.bad  { border-left-color: #f87171; color: #f8cccc; background: #2a1518; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(-3px); } }
+
+.vault-section {
+  background: rgba(26, 26, 62, 0.55);
+  border: 1px solid #2e2e56;
+  border-radius: 10px;
+  padding: 10px;
+}
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.section-title { color: #e8d8b0; font-family: 'Georgia', serif; font-size: 14px; letter-spacing: 0.5px; }
+.section-hint { color: #6a6a9a; font-size: 11px; font-family: monospace; }
+
+/* Timeline: up to eight cards, oldest first, joined by a rail */
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  position: relative;
+}
+.memory-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px 4px 5px;
+  min-width: 0;
+  background: #0d0d1a;
+  border: 1px solid #2e2e56;
+  border-top: 3px solid var(--memory, #4a4a8a);
+  border-radius: 7px;
+  color: #b8a888;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s;
+  animation: card-in 0.3s ease-out both;
+}
+.memory-card:hover { transform: translateY(-2px); border-color: var(--memory); }
+.memory-card.selected {
+  background: var(--memory-soft);
+  border-color: var(--memory);
+  box-shadow: 0 0 0 1px var(--memory), 0 0 16px -2px var(--memory);
+}
+.memory-card.previewing::after {
+  content: "▶";
+  position: absolute; top: 4px; right: 5px;
+  font-size: 9px; color: var(--memory);
+}
+.memory-card.empty {
+  border: 1px dashed #2a2a4a;
+  border-top: 1px dashed #2a2a4a;
+  background: transparent;
+  color: #2e2e56;
+  cursor: default;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  animation: none;
+}
+.memory-card.empty:hover { transform: none; }
+@keyframes card-in { from { opacity: 0; transform: scale(0.92); } }
+.thumb { width: 100%; aspect-ratio: 1; display: block; background: #08080f; border-radius: 4px; }
+.memory-id { font-family: monospace; font-size: 12px; color: var(--memory); font-weight: 600; }
+.memory-time { font-size: 9.5px; color: #6a6a9a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.memory-key {
+  position: absolute; top: 6px; left: 6px;
+  font-size: 9.5px; font-family: monospace;
+  padding: 1px 4px; border-radius: 4px;
+  background: rgba(8, 8, 15, 0.85); color: var(--memory);
+  border: 1px solid var(--memory);
+}
+
+/* Selected memory */
+.memory-detail { border-color: var(--memory); }
+.detail-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.detail-swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--memory); box-shadow: 0 0 8px var(--memory); }
+.detail-title { color: #e8d8b0; font-weight: 600; }
+.detail-meta { color: #8a8aca; font-size: 11px; font-family: monospace; }
+.detail-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.fragment-alone { margin-top: 10px; }
+.fragment-caption { font-size: 11.5px; color: #8a8aca; margin: 6px 0 4px; }
+.fragment-caption.muted { color: #5a5a8a; }
+
+/* Cipher */
+.cipher-help { font-size: 11.5px; line-height: 1.5; color: #8a8aa8; margin-bottom: 8px; }
+.cipher-input-row { display: flex; gap: 6px; }
+.cipher-input {
+  flex: 1; min-width: 0;
+  background: #0d0d1a; color: #f3eaff;
+  border: 1px solid #4a4a8a; border-radius: 6px;
+  padding: 7px 9px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+}
+.cipher-input::placeholder { text-transform: none; letter-spacing: 0; color: #5a5a8a; }
+.cipher-input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25); }
+.encoding-error { font-size: 11.5px; color: #f8cccc; margin-top: 6px; }
+.cipher-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.cipher-status { font-size: 11.5px; color: #b8a888; }
+.reveal-btn {
+  background: linear-gradient(135deg, #3b2f63, #1f4a52);
+  border-color: #5eead4; color: #e6fffa; font-weight: 600;
+}
+.reveal-btn:hover { background: linear-gradient(135deg, #4b3c7d, #2a5e68); }
+
+.glyph-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.glyph { display: flex; flex-direction: column; align-items: center; }
+.glyph-row.small .glyph-svg { width: 28px; height: 28px; }
+.glyph-row.large .glyph-svg { width: 46px; height: 46px; }
+.glyph-frame { fill: rgba(255, 255, 255, 0.02); stroke: #2a2a4a; stroke-width: 1.5; }
+.hub { fill: #d4c5a0; }
+.spoke.on { stroke-width: 7; stroke-linecap: round; }
+.spoke.unknown { stroke: #4a4a7a; stroke-width: 2.5; stroke-dasharray: 3 4; stroke-linecap: round; }
+.rim { stroke: rgba(232, 216, 176, 0.55); stroke-width: 2; stroke-linecap: round; }
+.glyph-label { font-family: ui-monospace, monospace; font-size: 12px; color: #e8d8b0; margin-top: 2px; min-height: 14px; }
+
+/* The reveal: each memory's spokes fly in, in turn, then the letters appear. */
+.revelation {
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: radial-gradient(120% 120% at 50% 0%, rgba(167, 139, 250, 0.16), rgba(8, 8, 15, 0.9));
+  border: 1px solid #4a3c7d;
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+}
+.revelation-legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.revelation-legend .fragment-caption { margin: 0; }
+.revelation .spoke.on,
+.revelation .spoke.off,
+.revelation .rim {
+  animation: spoke-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.revelation .ghost-chip { animation: notice-in 0.4s ease-out both; }
+@keyframes spoke-in {
+  from { opacity: 0; transform: scale(2.2) rotate(-40deg); }
+  60% { opacity: 1; }
+}
+.revelation .glyph-label { animation: label-in 0.4s ease-out both; }
+@keyframes label-in { from { opacity: 0; transform: translateY(4px); } }
+.revealed-message {
+  align-self: stretch;
+  text-align: center;
+  font-family: 'Georgia', serif;
+  font-size: 22px;
+  letter-spacing: 4px;
+  color: #fff6dd;
+  text-shadow: 0 0 14px rgba(167, 139, 250, 0.8), 0 0 2px #fff;
+  word-break: break-word;
+  animation: message-in 0.9s ease-out both;
+}
+@keyframes message-in {
+  from { opacity: 0; letter-spacing: 14px; filter: blur(4px); }
+}
+
+/* Canvas overlays */
+.canvas.previewing { filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.25)); }
+.preview-banner {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  background: rgba(15, 15, 30, 0.92);
+  border: 1px solid var(--memory);
+  border-radius: 999px;
+  box-shadow: 0 0 24px -6px var(--memory);
+  white-space: nowrap;
+  animation: notice-in 0.25s ease-out;
+}
+.preview-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--memory); animation: pulse 1.4s infinite; }
+.preview-text { font-size: 13px; color: #e8d8b0; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.ghost-legend {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 6;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 45%;
+  padding: 6px 8px;
+  background: rgba(15, 15, 30, 0.85);
+  border: 1px solid #2e2e56;
+  border-radius: 8px;
+}
+.ghost-legend-title { font-size: 10px; font-family: monospace; color: #6a6a9a; text-transform: uppercase; letter-spacing: 1px; }
+.ghost-chip {
+  font-family: monospace; font-size: 11px;
+  padding: 1px 6px; border-radius: 999px;
+  color: var(--memory);
+  border: 1px solid var(--memory);
+  background: rgba(8, 8, 15, 0.6);
+}
+
+.vault-reopen {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  background: #1a1a3e;
+  color: #e8d8b0;
+  border: 1px solid #a78bfa;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+.vault-reopen:hover { background: #2a2a5a; }
+
+/* With the vault open, the code column gives up some width to the canvas. */
+.app:not(.vault-hidden) .code-col { width: 34%; min-width: 300px; }
+
+/* A narrow canvas area: the sliders sit below the drawing library instead of
+   beside it. */
+@container (max-width: 700px) {
+  .control-panel { top: 76px; left: 16px; right: auto; }
+}
+
+/* Narrow screens: the vault drops below the canvas instead of beside it. */
+@media (max-width: 1100px) {
+  .app { flex-wrap: wrap; height: auto; min-height: 100vh; }
+  html, body { height: auto; overflow: auto; }
+  .app .code-col, .app:not(.vault-hidden) .code-col { width: 100%; max-width: none; height: 45vh; border-right: none; border-bottom: 1px solid #3a3a5e; }
+  .canvas-area { width: 100%; flex: none; height: 70vh; }
+  .vault-col { width: 100%; border-left: none; border-top: 1px solid #3a3a5e; }
+  .vault-scroll { overflow: visible; }
+}
